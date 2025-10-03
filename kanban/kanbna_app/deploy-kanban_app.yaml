@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kanban-app
+  labels:
+    app: kanban-app
+    group: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kanban-app
+  template:
+    metadata:
+      labels:
+        app: kanban-app
+        group: backend
+    spec:
+      containers:
+        - name: kanban-app
+          image: docker.io/wkrzywiec/kanban-app:k8s
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: postgres-config   # tes variables de conf Postgres
+          env:
+            - name: DB_SERVER
+              value: postgres           # doit correspondre au nom du Service PostgreSQL
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kanban-app-service
+  labels:
+    app: kanban-app
+spec:
+  selector:
+    app: kanban-app
+  ports:
+    - protocol: TCP
+      port: 8080         # port du service dans le cluster
+      targetPort: 8080   # port du container
+      nodePort: 30081    # port accessible depuis l'extérieur (fixé)
+  type: NodePort
