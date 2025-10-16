@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Déclarer les ressources qui sont dans le sous-dossier
+resources:
+  - odoo/namespace.yml
+  - odoo/postgres/postgres-config.yml
+  - odoo/postgres/postgres-secret.yaml
+  - odoo/postgres/postgres-pv.yml
+  - odoo/postgres/postgres-pvc.yml
+  - odoo/postgres/postgre-deploy.yaml
+  - odoo/pg_admin/pg-admin-configmap.yml
+  - odoo/pg_admin/pgadmin-secret.yaml
+  - odoo/pg_admin/pgadmin-pv.yml
+  - odoo/pg_admin/pgadmin-pvc.yml
+  - odoo/pg_admin/pgadmin.yml
+  - odoo/odoo/odoo-secret.yaml
+  - odoo/odoo/odoo-pv.yml
+  - odoo/odoo/odoo-pvc.yml
+  - odoo//odoo/odoo.yml
+
+namespace: icgroup
