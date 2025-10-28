@@ -1,16 +1,24 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  namespace : icgroup
+  namespace: icgroup
   name: postgres-pv
-  labels:
-    type: local
+  labels: 
     app: postgres
 spec:
-  storageClassName: manual
   capacity:
     storage: 1Gi
   accessModes:
-    - ReadWriteMany
-  hostPath:
-    path: "/data_k8s/postgres" 
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: lvms-local-lvm
+  local:
+    path: /mnt/data/postgres
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - 00-0c-29-ef-04-94

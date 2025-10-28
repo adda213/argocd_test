@@ -1,13 +1,14 @@
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  namespace: icgroup
   name: postgres
+  namespace: icgroup
   labels:
     app: postgres
 spec:
   serviceName: postgres-headless
-  replicas: 4
+  replicas: 1
   selector:
     matchLabels:
       app: postgres
@@ -16,13 +17,19 @@ spec:
       labels:
         app: postgres
     spec:
+      # securityContext:
+      #   fsGroup: 1000770000
+      #   seccompProfile:
+      #     type: RuntimeDefault
+      #   runAsNonRoot: true
       containers:
         - name: postgres
           image: postgres:17
-          securityContext:
-            runAsUser: 0
-            runAsGroup: 0
-            allowPrivilegeEscalation: true
+          # securityContext:
+          #   allowPrivilegeEscalation: false
+          #   capabilities:
+          #     drop: ["ALL"]
+          #   runAsNonRoot: true
           env:
             - name: POSTGRES_DB
               value: postgres
@@ -33,13 +40,15 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: postgres-password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata/data
           ports:
             - containerPort: 5432
               name: postgres
           volumeMounts:
             - name: postgredb
-              mountPath: /var/lib/postgresql/data
-      volumes:
+              mountPath: /var/lib/postgresql/data/pgdata
+      volumes:  
       - name: postgredb
         persistentVolumeClaim:
           claimName: postgres-pvc
@@ -47,16 +56,27 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  namespace : icgroup
   name: postgres
+  namespace: icgroup
   labels:
     app: postgres
-    env: prod
 spec:
   type: ClusterIP
   ports:
-  - protocol: TCP
-    port: 5432
-    targetPort: 5432
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-headless
+  namespace: icgroup
+spec:
+  clusterIP: None
+  ports:
+    - port: 5432
+      targetPort: 5432
   selector:
     app: postgres

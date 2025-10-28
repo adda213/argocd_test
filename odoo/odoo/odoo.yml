@@ -7,7 +7,7 @@ metadata:
     env: prod
   namespace: icgroup
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: odoo
@@ -16,38 +16,46 @@ spec:
       labels:
         app: odoo
     spec:
+      securityContext: {}
       containers:
-      - name: odoo
-        image: docker.io/library/odoo:15
-        ports:
-        - containerPort: 8069
-        env:
-        - name: HOST
-          value: postgres
-        - name: USER
-          value: admin
-        - name: PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: odoo-secret
-              key: odoo-password
-        volumeMounts:
-        - name: odoo-persistent-storage
-          mountPath: /etc/odoo
-        - name: lib-odoo-persistent-storage
-          mountPath: /var/lib/odoo
-        - name: extra-addons-persistent-storage
-          mountPath: /mnt/extra-addons
+        - name: odoo
+          image: docker.io/library/odoo:15
+          ports:
+            - containerPort: 8069
+          env:
+            - name: HOST
+              value: postgres
+            - name: USER
+              value: admin
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-secret
+                  key: odoo-password
+          # securityContext:
+          #   allowPrivilegeEscalation: false
+          #   capabilities:
+          #     drop:
+          #       - ALL
+          #   runAsNonRoot: true
+          #   runAsUser: 101  # Odoo UID in the official image
+          volumeMounts:
+            - name: odoo-persistent-storage
+              mountPath: /etc/odoo
+            - name: lib-odoo-persistent-storage
+              mountPath: /var/lib/odoo
+            - name: extra-addons-persistent-storage
+              mountPath: /mnt/extra-addons
       volumes:
-      - name: odoo-persistent-storage
-        hostPath:
-          path: /data_docker/config
-      - name: extra-addons-persistent-storage
-        hostPath:
-            path: /data_docker/addons
-      - name: lib-odoo-persistent-storage
-        persistentVolumeClaim:
-          claimName: odoo-pv-claim
+        - name: odoo-persistent-storage
+          persistentVolumeClaim:
+            claimName: odoo-persistent-storage
+        - name: extra-addons-persistent-storage
+          persistentVolumeClaim:
+            claimName: extra-addons-persistent-storage
+        - name: lib-odoo-persistent-storage
+          persistentVolumeClaim:
+            claimName: odoo-pv-claim
 ---
 apiVersion: v1
 kind: Service
